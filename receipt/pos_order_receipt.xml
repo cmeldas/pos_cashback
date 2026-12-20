@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- U objednávky s cashbackem se řádek vrácených peněz jmenuje „Cashback (vydáno hotově)“.
+
+             Účtenka je serverová QWeb šablona point_of_sale.pos_order_receipt, kterou vykresluje
+             backend i pokladna; pokladna si výrazy převádí z Pythonu do JS, proto jen jednoduchá
+             syntaxe (slovník order, .get('x') s jedním argumentem, not). -->
+        <template id="pos_order_receipt" inherit_id="point_of_sale.pos_order_receipt">
+            <xpath expr="//td[@name='change']" position="before">
+                <td t-if="order.get('cashback_amount')" class="text-start w-70" name="cashback">Cashback (vydáno hotově):</td>
+            </xpath>
+            <xpath expr="//td[@name='change']" position="attributes">
+                <attribute name="t-if">not order.get('cashback_amount')</attribute>
+            </xpath>
+        </template>
+    </data>
+</odoo>

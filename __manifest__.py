@@ -27,6 +27,7 @@ Cashback, výchozí 2 000, 0 = cashback v této pokladně vypnutý). Na účtenc
     "depends": ["point_of_sale"],
     "data": [
         "data/product.xml",
+        "receipt/pos_order_receipt.xml",
         "views/res_config_settings_views.xml",
     ],
     "installable": True,

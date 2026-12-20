@@ -54,3 +54,15 @@ class TestPosCashback(TestPoSCommon):
         change = order.payment_ids.filtered("is_change")
         self.assertEqual((change.amount, change.payment_method_id.type), (-500.0, "cash"))
         self.assertEqual(sum(order.payment_ids.mapped("amount")), 150.0)
+
+    def test_receipt_labels_change_as_cashback(self):
+        order = self._synced_order([(self.bank_pm1, 650.0)], amount_return=-500.0, cashback_amount=500.0)
+        html = str(order.order_receipt_generate_html())
+        self.assertIn("Cashback (vydáno hotově):", html)
+        self.assertNotIn("Change:", html)
+
+    def test_receipt_without_cashback_unchanged(self):
+        order = self._synced_order([(self.cash_pm1, 200.0)], amount_return=-50.0)
+        html = str(order.order_receipt_generate_html())
+        self.assertNotIn("Cashback", html)
+        self.assertIn("Change:", html)
