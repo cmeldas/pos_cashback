@@ -30,6 +30,11 @@ Cashback, výchozí 2 000, 0 = cashback v této pokladně vypnutý). Na účtenc
         "receipt/pos_order_receipt.xml",
         "views/res_config_settings_views.xml",
     ],
+    "assets": {
+        "point_of_sale._assets_pos": [
+            "pos_cashback/static/src/**/*",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,
