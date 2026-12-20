@@ -90,3 +90,9 @@ class TestPosCashback(TestPoSCommon):
         settings = self.env["res.config.settings"].create({"pos_config_id": self.basic_config.id})
         settings.pos_cashback_min_purchase = 200
         self.assertEqual(self.basic_config.cashback_min_purchase, 200)
+
+    def test_product_has_tile_image(self):
+        """Dlaždice Cashback má v pokladně obrázek hned po instalaci."""
+        product = self.env.ref("pos_cashback.product_cashback")
+        self.assertTrue(product.image_1920)
+        self.assertTrue(product.image_128)

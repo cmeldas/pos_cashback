@@ -73,8 +73,9 @@ spropitným → **Nejvyšší cashback**. Výchozí je 2 000, hodnota 0 cashback
 vydat, výchozí 0 je bez omezení. Změny se projeví po novém načtení pokladny. Po instalaci je
 cashback zapnutý ve všech pokladnách; kde ho nechcete, nastavte strop 0.
 
-Dlaždice je produkt **Cashback**, který modul založí při instalaci (služba, 100 Kč, bez daní).
-Jde mu přiřadit kategorie pokladny a obrázek; cena je krok jednoho kliknutí. Produkt pozná
+Dlaždice je produkt **Cashback**, který modul založí při instalaci (služba, 100 Kč, bez daní,
+s obrázkem bankovek a šipky zpět). Jde mu přiřadit kategorie pokladny a obrázek vyměnit; cena je
+krok jednoho kliknutí. Produkt pozná
 pokladna podle pole `pos_is_cashback`, název se dá změnit. Daně na něm nenastavujte; v databázi
 s více firmami zkontrolujte, že mu Odoo nepřidalo výchozí daně jiné firmy.
 
