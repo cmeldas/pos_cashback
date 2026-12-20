@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+from odoo.addons.point_of_sale.tests.common import TestPoSCommon
+from odoo.tests import tagged
+
+
+@tagged("post_install", "-at_install")
+class TestPosCashback(TestPoSCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.product150 = cls.create_product("Sýr", cls.categ_basic, 150.0)
+
+    def setUp(self):
+        super().setUp()
+        self.config = self.basic_config
+
+    def _synced_order(self, payments, **order_values):
+        """Objednávka na jeden kus za 150, jak ji pošle pokladna po zaplacení."""
+        if not self.config.current_session_id:
+            self.open_new_session()
+        orders = self._create_orders([{
+            "pos_order_lines_ui_args": [(self.product150, 1)],
+            "payments": payments,
+            "pos_order_ui_args": order_values,
+        }])
+        return next(iter(orders.values()))
+
+    def test_product_data(self):
+        product = self.env.ref("pos_cashback.product_cashback")
+        self.assertTrue(product.pos_is_cashback and product.available_in_pos and product.sale_ok)
+        self.assertEqual((product.type, product.list_price, product.taxes_id.ids), ("service", 100.0, []))
+
+    def test_default_limit(self):
+        self.assertEqual(self.basic_config.cashback_max_amount, 2000)
+
+    def test_product_loaded_only_with_limit(self):
+        template = self.env.ref("pos_cashback.product_cashback")
+
+        def loaded():
+            return template in self.env["product.template"].search(
+                self.env["product.template"]._load_pos_data_domain({"pos.config": self.basic_config}))
+
+        self.assertTrue(loaded())
+        self.basic_config.cashback_max_amount = 0
+        self.assertFalse(loaded())
+        self.assertIn("pos_is_cashback", self.env["product.template"]._load_pos_data_fields(self.basic_config))
+
+    def test_synced_order_keeps_purchase_total(self):
+        """QR 650 za nákup 150, vráceno 500 v hotovosti: objednávka má celkem 150."""
+        order = self._synced_order([(self.bank_pm1, 650.0)], amount_return=-500.0, cashback_amount=500.0)
+        self.assertEqual(order.amount_total, 150.0)
+        self.assertEqual(order.cashback_amount, 500.0)
+        change = order.payment_ids.filtered("is_change")
+        self.assertEqual((change.amount, change.payment_method_id.type), (-500.0, "cash"))
+        self.assertEqual(sum(order.payment_ids.mapped("amount")), 150.0)
