@@ -48,7 +48,32 @@ patch(PosOrder.prototype, {
         if (this.isCashbackBlockedMethod(paymentMethod)) {
             return { status: false, data: CASHBACK_ONLY_BANK_MESSAGE, size: "sm" };
         }
-        return super.addPaymentline(...arguments);
+        const result = super.addPaymentline(...arguments);
+        if (result.status) {
+            // Pro jaký cashback částka platby vznikla, viz removeOutdatedCashbackPayments.
+            result.data.uiState.cashbackAmount = this.cashback_amount || 0;
+        }
+        return result;
+    },
+
+    /**
+     * Rozdělaná platba QR kódem nebo kartou (ještě nepřijatá) zní na nákup + cashback z doby,
+     * kdy vznikla. Když obsluha po návratu na produkty cashback změní nebo smaže, stará částka
+     * už neplatí a zákazník by podle ní zaplatil jinak, než chce. Takové platby se zahodí;
+     * obsluha zvolí platební metodu znovu a dostane správnou částku.
+     */
+    removeOutdatedCashbackPayments() {
+        const cashback = this.cashback_amount || 0;
+        for (const payment of [...this.payment_ids]) {
+            const created = payment.uiState?.cashbackAmount || 0;
+            if (
+                payment.payment_method_id.type === "bank" &&
+                ["pending", "retry"].includes(payment.getPaymentStatus()) &&
+                !this.currency.isZero(created - cashback)
+            ) {
+                this.removePaymentline(payment);
+            }
+        }
     },
 
     /**

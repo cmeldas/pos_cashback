@@ -16,7 +16,9 @@ nepřepisuje, jen nakliká dlaždici **Cashback**.
 5. Na účtence je místo řádku vrácených peněz řádek **„Cashback (vydáno hotově)“**.
 
 Tlačítko **Zpět** na platební obrazovce vrátí řádek Cashback do objednávky, aby šel upravit
-nebo smazat. Částka cashbacku se mění jen tímhle řádkem, ne přepsáním platby.
+nebo smazat. Částka cashbacku se mění tímhle řádkem. Rozdělanou platbu QR kódem nebo kartou
+(ještě nepřijatou), která vznikla pro jiný cashback, pokladna při dalším zvolení Platba zahodí,
+aby zákazník neplatil starou částku; obsluha zvolí platební metodu znovu.
 
 ## Co se ukládá
 
@@ -26,7 +28,10 @@ Příklad: nákup 150 Kč, cashback 500 Kč.
 |---|---|
 | řádky objednávky | jen zboží, celkem 150 Kč |
 | platby | QR 650 Kč a vrácení −500 Kč v hotovosti (`is_change`) |
-| `pos.order.cashback_amount` | 500 Kč (k dohledání a na účtenku) |
+| `pos.order.cashback_amount` | 500 Kč (na účtenku a k dohledání) |
+
+V zadní kanceláři je cashback na objednávce na záložce plateb, v seznamu objednávek jako volitelný
+sloupec a ve filtru **S cashbackem**.
 
 Cashback není prodej, proto v objednávce nezůstává jako řádek. Vydaná hotovost je stejná
 záporná platba, jakou Odoo ukládá, když zákazník dá víc, než má platit. Tržba, daně, přehledy
@@ -39,7 +44,9 @@ evidence tržeb), dostane 650 − 500 = 150 Kč. Hotovost v pokladně se o vydan
 - **Jen k nákupu.** Objednávka bez cashbacku musí být kladná částka. Český zákon o platebním
   styku (§ 3 odst. 3 písm. f) bod 1) vyjímá z platebních služeb výdej hotovosti „při placení
   za zboží nebo službu“; samotný výběr hotovosti to není.
-- **Jen do stropu** nastaveného u pokladny.
+- **Jen do stropu** nastaveného u pokladny. Strop hlídá řádek Cashback; když obsluha přepíše
+  platbu na vyšší částku, vrátí se rozdíl v hotovosti jako u každé přeplacené objednávky.
+- **V násobcích zaokrouhlení hotovosti**, pokud pokladna zaokrouhluje (například na celé koruny).
 - **Jen s platbou QR kódem nebo kartou** (platební metoda typu banka). Platbu hotovostí ani na
   účet zákazníka pokladna k objednávce s cashbackem nepřidá.
 - **Jen přes tlačítko Platba.** Rychlá platba z obrazovky produktů objednávku s řádkem Cashback
@@ -48,19 +55,22 @@ evidence tržeb), dostane 650 − 500 = 150 Kč. Hotovost v pokladně se o vydan
   automatické potvrzení elektronických plateb. Platební obrazovka s částkou k vydání zůstane,
   dokud ji obsluha nepotvrdí.
 - Před uložením pokladna ještě zkontroluje, že v objednávce nezůstal řádek Cashback a že se
-  vrací aspoň tolik hotovosti, kolik je cashback. Když ne, řekne proč a objednávku nedokončí.
+  vrací aspoň tolik hotovosti, kolik je cashback (platbu tedy nejde přepsat na nižší částku).
+  Když ne, řekne proč a objednávku nedokončí.
 
 Co zákazník pošle navíc nad částku platby, modul neřeší.
 
 ## Nastavení
 
-**Nastavení → Pokladna** (nahoře vybrat pokladnu) → **Cashback** → **Nejvyšší cashback**.
-Výchozí je 2 000, hodnota 0 cashback v té pokladně vypne (dlaždice se do ní nenačte). Změna
-se projeví po novém načtení pokladny.
+**Nastavení → Prodejní místa** (Point of Sale; nahoře vybrat pokladnu) → blok **Cashback** pod
+spropitným → **Nejvyšší cashback**. Výchozí je 2 000, hodnota 0 cashback v té pokladně vypne
+(dlaždice se do ní nenačte). Změna se projeví po novém načtení pokladny. Po instalaci je cashback
+zapnutý ve všech pokladnách; kde ho nechcete, nastavte 0.
 
 Dlaždice je produkt **Cashback**, který modul založí při instalaci (služba, 100 Kč, bez daní).
 Jde mu přiřadit kategorie pokladny a obrázek; cena je krok jednoho kliknutí. Produkt pozná
-pokladna podle pole `pos_is_cashback`, název se dá změnit. Daně na něm nenastavujte.
+pokladna podle pole `pos_is_cashback`, název se dá změnit. Daně na něm nenastavujte; v databázi
+s více firmami zkontrolujte, že mu Odoo nepřidalo výchozí daně jiné firmy.
 
 Pokladna potřebuje platební metodu hotovost (z ní se vydává) a aspoň jednu metodu typu banka.
 
@@ -70,19 +80,27 @@ Pokladna potřebuje platební metodu hotovost (z ní se vydává) a aspoň jednu
   Po zvolení Platba se počítají jen z nákupu: procentní slevu na celou objednávku (`pos_discount`)
   modul po odebrání řádku přepočítá, věrnostní program (`pos_loyalty`) se přepočítává sám.
 - Nákup celý zaplacený dárkovým poukazem má k úhradě nulu, cashback k němu nejde.
+- Popisek „Cashback – vydej hotově“ je vidět i na zákaznickém displeji.
+- Když obsluha odejde z platební obrazovky jinak než tlačítkem Zpět (například tlačítkem zpět
+  v prohlížeči), řádek Cashback se do objednávky nevrátí a při dalším zvolení Platba se cashback
+  nepoužije. Zadá se znovu.
+- Modul při instalaci nastaví v databázi výchozí hodnotu sloupce `ir_ui_view.visibility`
+  (`public`, stejnou jako Odoo). Bez toho v Odoo 20 s nainstalovaným webem spadne aktualizace
+  modulu, který na webu nezávisí a přidává pohledy.
 - Texty jsou česky přímo v kódu, překlady modul nemá.
 
 ## Testy
 
-Serverová část (produkt, strop, načítání do pokladny, uložení objednávky, účtenka):
+Serverová část (produkt, strop, načítání do pokladny, uložení objednávky, účtenka, pohledy):
 
 ```bash
 odoo -d <db> -i pos_cashback --test-enable --test-tags /pos_cashback --stop-after-init
 ```
 
 Pokladnu (JS) testy nepokrývají. Ověřená je ručně v prohlížeči: cashback k nákupu se
-zaokrouhlením i bez, cashback bez nákupu a nad strop, Zpět a znovu Platba, hotovost, rychlá
-platba, sleva na celou objednávku, obnovení stránky na platební obrazovce a prodej bez cashbacku.
+zaokrouhlením i bez, cashback bez nákupu a nad strop, Zpět a znovu Platba (i se změněným nebo
+smazaným cashbackem), hotovost, rychlá platba, sleva na celou objednávku, cashback mimo násobek
+zaokrouhlení, obnovení stránky na platební obrazovce a prodej bez cashbacku.
 
 Po aktualizaci modulu (`-u pos_cashback`) je potřeba Odoo restartovat, jinak pokladna dál
 dostává starý JavaScript.

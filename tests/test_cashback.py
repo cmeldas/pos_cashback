@@ -66,3 +66,18 @@ class TestPosCashback(TestPoSCommon):
         html = str(order.order_receipt_generate_html())
         self.assertNotIn("Cashback", html)
         self.assertIn("Change:", html)
+
+    def test_backend_shows_cashback(self):
+        """Cashback jde v zadní kanceláři dohledat: pole na objednávce, sloupec v seznamu a filtr."""
+        PosOrder = self.env["pos.order"]
+        for view_type, xml_id in (
+            ("form", "point_of_sale.view_pos_pos_form"),
+            ("list", "point_of_sale.view_pos_order_tree"),
+            ("search", "point_of_sale.view_pos_order_filter"),
+        ):
+            arch = PosOrder.get_view(self.env.ref(xml_id).id, view_type)["arch"]
+            self.assertIn("cashback_amount", arch, view_type)
+        with_cashback = self._synced_order([(self.bank_pm1, 650.0)], amount_return=-500.0, cashback_amount=500.0)
+        plain = self._synced_order([(self.cash_pm1, 150.0)])
+        found = PosOrder.search([("cashback_amount", ">", 0), ("id", "in", (with_cashback | plain).ids)])
+        self.assertEqual(found, with_cashback)

@@ -7,8 +7,8 @@ patch(PosStore.prototype, {
         this.dialog.add(AlertDialog, { title: "Cashback", body });
     },
 
-    /** Proč cashback v dané částce k objednávce nejde; prázdný text, když jde. */
-    getCashbackProblem(order, amount) {
+    /** Proč cashback v dané částce v této pokladně nejde; prázdný text, když jde. */
+    getCashbackProblem(amount) {
         const max = this.config.cashback_max_amount;
         if (!(max > 0)) {
             return "Cashback je v této pokladně vypnutý.";
@@ -16,11 +16,13 @@ patch(PosStore.prototype, {
         if (!this.currency.isPositive(amount)) {
             return "Částka cashbacku musí být kladná.";
         }
-        if (!this.currency.isPositive(order.priceIncl - amount)) {
-            return "Cashback jde jen k nákupu. Přidejte zboží.";
-        }
         if (this.currency.isPositive(amount - max)) {
             return `Nejvyšší cashback v této pokladně je ${this.formatCurrency(max)}.`;
+        }
+        // Vrácená hotovost se zaokrouhluje; cashback mimo násobek by se nevydal celý.
+        const rounding = this.config.cash_rounding && this.config.rounding_method;
+        if (rounding && !this.currency.isZero(rounding.round(amount) - amount)) {
+            return `Cashback zadejte v násobcích ${this.formatCurrency(rounding.rounding)}, menší částky pokladna v hotovosti nevrací.`;
         }
         if (!this.config.payment_method_ids.some((method) => method.type === "cash")) {
             return "Cashback se vydává z hotovosti a tato pokladna platbu hotovostí nemá.";
@@ -43,16 +45,23 @@ patch(PosStore.prototype, {
             return true;
         }
         const amount = this.currency.round(lines.reduce((sum, line) => sum + line.priceIncl, 0));
-        const problem = this.getCashbackProblem(order, amount);
+        let problem = this.getCashbackProblem(amount);
+        if (!problem) {
+            for (const line of lines) {
+                order.removeOrderline(line);
+            }
+            order.cashback_amount = amount;
+            await this.reapplyGlobalDiscount(order);
+            // Jen k nákupu: co zbylo k úhradě (po slevách a zaokrouhlení), musí být kladné.
+            if (!this.currency.isPositive(order.totalDue)) {
+                await this.restoreCashbackLine(order);
+                problem = "Cashback jde jen k nákupu. Přidejte zboží.";
+            }
+        }
         if (problem) {
             this.showCashbackAlert(problem);
             return false;
         }
-        for (const line of lines) {
-            order.removeOrderline(line);
-        }
-        order.cashback_amount = amount;
-        await this.reapplyGlobalDiscount(order);
         return true;
     },
 
@@ -88,8 +97,11 @@ patch(PosStore.prototype, {
 
     async pay() {
         const order = this.getOrder();
-        if (order && !order.finalized && !(await this.applyCashback(order))) {
-            return;
+        if (order && !order.finalized) {
+            if (!(await this.applyCashback(order))) {
+                return;
+            }
+            order.removeOutdatedCashbackPayments();
         }
         const result = await super.pay(...arguments);
         if (order && this.router.currentScreen() !== "PaymentScreen") {
