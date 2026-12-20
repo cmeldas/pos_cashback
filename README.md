@@ -87,6 +87,8 @@ Pokladna potřebuje platební metodu hotovost (z ní se vydává) a aspoň jednu
 - Modul při instalaci nastaví v databázi výchozí hodnotu sloupce `ir_ui_view.visibility`
   (`public`, stejnou jako Odoo). Bez toho v Odoo 20 s nainstalovaným webem spadne aktualizace
   modulu, který na webu nezávisí a přidává pohledy.
+- Neověřené jsou platební terminály, platby v cizí měně, restaurační režim a samoobslužné
+  objednávky.
 - Texty jsou česky přímo v kódu, překlady modul nemá.
 
 ## Testy
@@ -97,10 +99,13 @@ Serverová část (produkt, strop, načítání do pokladny, uložení objednáv
 odoo -d <db> -i pos_cashback --test-enable --test-tags /pos_cashback --stop-after-init
 ```
 
-Pokladnu (JS) testy nepokrývají. Ověřená je ručně v prohlížeči: cashback k nákupu se
-zaokrouhlením i bez, cashback bez nákupu a nad strop, Zpět a znovu Platba (i se změněným nebo
-smazaným cashbackem), hotovost, rychlá platba, sleva na celou objednávku, cashback mimo násobek
-zaokrouhlení, obnovení stránky na platební obrazovce a prodej bez cashbacku.
+Pokladnu (JS) testy modulu nepokrývají. Ověřená je skriptem, který v prohlížeči bez okna projde
+patnáct scénářů a výsledek zkontroluje i na serveru: cashback k nákupu se zaokrouhlením i bez,
+cashback bez nákupu a nad strop, Zpět a znovu Platba (i se změněným nebo smazaným cashbackem),
+hotovost, rychlá platba, sleva na celou objednávku, cashback mimo násobek zaokrouhlení, řádek
+Cashback na platební obrazovce a prodej bez cashbacku. Ověřeno na Odoo 20.0 ve vydáních
+z 15. 10. 2026 a 15. 12. 2026, s QR platbou, pokladnou zaokrouhlující na koruny a moduly
+`pos_discount` a `pos_loyalty`.
 
 Po aktualizaci modulu (`-u pos_cashback`) je potřeba Odoo restartovat, jinak pokladna dál
 dostává starý JavaScript.
