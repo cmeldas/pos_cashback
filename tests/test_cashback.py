@@ -81,3 +81,12 @@ class TestPosCashback(TestPoSCommon):
         plain = self._synced_order([(self.cash_pm1, 150.0)])
         found = PosOrder.search([("cashback_amount", ">", 0), ("id", "in", (with_cashback | plain).ids)])
         self.assertEqual(found, with_cashback)
+
+    def test_min_purchase_setting(self):
+        """Nejmenší nákup pro cashback: výchozí bez omezení, nastavuje se u pokladny."""
+        self.assertEqual(self.basic_config.cashback_min_purchase, 0)
+        view = self.env.ref("point_of_sale.res_config_settings_view_form")
+        self.assertIn("pos_cashback_min_purchase", self.env["res.config.settings"].get_view(view.id, "form")["arch"])
+        settings = self.env["res.config.settings"].create({"pos_config_id": self.basic_config.id})
+        settings.pos_cashback_min_purchase = 200
+        self.assertEqual(self.basic_config.cashback_min_purchase, 200)

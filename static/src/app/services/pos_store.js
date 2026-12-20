@@ -52,10 +52,16 @@ patch(PosStore.prototype, {
             }
             order.cashback_amount = amount;
             await this.reapplyGlobalDiscount(order);
-            // Jen k nákupu: co zbylo k úhradě (po slevách a zaokrouhlení), musí být kladné.
+            // Jen k nákupu: co zbylo k úhradě (po slevách a zaokrouhlení), musí být kladné
+            // a aspoň ve výši nejmenšího nákupu nastaveného u pokladny.
+            const minPurchase = this.config.cashback_min_purchase;
             if (!this.currency.isPositive(order.totalDue)) {
-                await this.restoreCashbackLine(order);
                 problem = "Cashback jde jen k nákupu. Přidejte zboží.";
+            } else if (minPurchase > 0 && this.currency.isNegative(order.totalDue - minPurchase)) {
+                problem = `Cashback jde až k nákupu od ${this.formatCurrency(minPurchase)}. Nákup je ${this.formatCurrency(order.totalDue)}.`;
+            }
+            if (problem) {
+                await this.restoreCashbackLine(order);
             }
         }
         if (problem) {

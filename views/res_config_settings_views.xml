@@ -13,6 +13,11 @@
                             <field name="pos_cashback_max_amount"/>
                         </div>
                         <div class="text-muted">0 = cashback v této pokladně vypnutý</div>
+                        <div class="row mt16">
+                            <label for="pos_cashback_min_purchase" string="Nejmenší nákup" class="col-lg-4 o_light_label"/>
+                            <field name="pos_cashback_min_purchase"/>
+                        </div>
+                        <div class="text-muted">Od jaké částky nákupu jde cashback vydat, 0 = bez omezení</div>
                     </div>
                 </setting>
             </xpath>

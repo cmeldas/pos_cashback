@@ -12,3 +12,10 @@ class PosConfig(models.Model):
         help="Kolik hotovosti nejvýš vydat k nákupu placenému QR nebo kartou. "
              "0 = cashback v této pokladně vypnutý.",
     )
+    cashback_min_purchase = fields.Monetary(
+        string="Nejmenší nákup pro cashback",
+        currency_field="currency_id",
+        default=0,
+        help="Od jaké částky nákupu (k úhradě po slevách a zaokrouhlení, bez cashbacku) jde cashback vydat. "
+             "0 = bez omezení.",
+    )

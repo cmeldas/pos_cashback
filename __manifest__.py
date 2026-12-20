@@ -16,7 +16,8 @@ víc, než má platit. Objednávka má tedy celkem jen nákup: tržba, daně, p�
 i účetnictví počítají jen zboží, vydaná hotovost je záporná platba v hotovosti.
 
 Cashback jde jen k nákupu a jen do stropu nastaveného u pokladny (Nastavení → Prodejní místa →
-Cashback, výchozí 2 000, 0 = cashback v této pokladně vypnutý). Na účtence je místo
+Cashback, výchozí 2 000, 0 = cashback v této pokladně vypnutý). U pokladny jde nastavit
+i nejmenší nákup, od kterého se cashback vydává. Na účtence je místo
 „Vráceno“ řádek „Cashback (vydáno hotově)“.
 """,
     "version": "20.0.1.0.0",

@@ -11,3 +11,8 @@ class ResConfigSettings(models.TransientModel):
         currency_field="pos_cashback_currency_id",
         readonly=False,
     )
+    pos_cashback_min_purchase = fields.Monetary(
+        related="pos_config_id.cashback_min_purchase",
+        currency_field="pos_cashback_currency_id",
+        readonly=False,
+    )

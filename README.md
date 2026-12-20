@@ -47,6 +47,8 @@ evidence tržeb), dostane 650 − 500 = 150 Kč. Hotovost v pokladně se o vydan
 - **Jen k nákupu.** Objednávka bez cashbacku musí být kladná částka. Český zákon o platebním
   styku (§ 3 odst. 3 písm. f) bod 1) vyjímá z platebních služeb výdej hotovosti „při placení
   za zboží nebo službu“; samotný výběr hotovosti to není.
+- **Až od nejmenšího nákupu**, pokud je u pokladny nastavený. Počítá se částka k úhradě bez
+  cashbacku, po slevách a zaokrouhlení.
 - **Jen do stropu** nastaveného u pokladny. Strop hlídá řádek Cashback; když obsluha přepíše
   platbu na vyšší částku, vrátí se rozdíl v hotovosti jako u každé přeplacené objednávky.
 - **V násobcích zaokrouhlení hotovosti**, pokud pokladna zaokrouhluje (například na celé koruny).
@@ -67,8 +69,9 @@ Co zákazník pošle navíc nad částku platby, modul neřeší.
 
 **Nastavení → Prodejní místa** (Point of Sale; nahoře vybrat pokladnu) → blok **Cashback** pod
 spropitným → **Nejvyšší cashback**. Výchozí je 2 000, hodnota 0 cashback v té pokladně vypne
-(dlaždice se do ní nenačte). Změna se projeví po novém načtení pokladny. Po instalaci je cashback
-zapnutý ve všech pokladnách; kde ho nechcete, nastavte 0.
+(dlaždice se do ní nenačte). Pod ním je **Nejmenší nákup**: od jaké částky nákupu jde cashback
+vydat, výchozí 0 je bez omezení. Změny se projeví po novém načtení pokladny. Po instalaci je
+cashback zapnutý ve všech pokladnách; kde ho nechcete, nastavte strop 0.
 
 Dlaždice je produkt **Cashback**, který modul založí při instalaci (služba, 100 Kč, bez daní).
 Jde mu přiřadit kategorie pokladny a obrázek; cena je krok jednoho kliknutí. Produkt pozná
@@ -103,8 +106,8 @@ odoo -d <db> -i pos_cashback --test-enable --test-tags /pos_cashback --stop-afte
 ```
 
 Pokladnu (JS) testy modulu nepokrývají. Ověřená je skriptem, který v prohlížeči bez okna projde
-patnáct scénářů a výsledek zkontroluje i na serveru: cashback k nákupu se zaokrouhlením i bez,
-cashback bez nákupu a nad strop, Zpět a znovu Platba (i se změněným nebo smazaným cashbackem),
+šestnáct scénářů a výsledek zkontroluje i na serveru: cashback k nákupu se zaokrouhlením i bez,
+cashback bez nákupu, pod nejmenším nákupem a nad strop, Zpět a znovu Platba (i se změněným nebo smazaným cashbackem),
 hotovost, rychlá platba, sleva na celou objednávku, cashback mimo násobek zaokrouhlení, řádek
 Cashback na platební obrazovce, připomínka na obrazovce po dokončení a prodej bez cashbacku. Ověřeno na Odoo 20.0 ve vydáních
 z 15. 10. 2026 a 15. 12. 2026, s QR platbou, pokladnou zaokrouhlující na koruny a moduly
