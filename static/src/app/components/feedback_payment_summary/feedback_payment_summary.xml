@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_cashback.FeedbackPaymentSummary" t-inherit="point_of_sale.FeedbackPaymentSummary" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('amount-container')]" position="after">
+            <div t-if="this.cashbackToHandOut" class="o_pos_cashback_feedback text-bg-warning rounded-3 text-center px-4 py-2">
+                <div class="fw-bold">Cashback – vydej hotově</div>
+                <div class="o_pos_cashback_feedback_amount fw-bolder text-nowrap" t-out="this.cashbackToHandOut"/>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

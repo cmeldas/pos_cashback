@@ -1,0 +1,24 @@
+// Připomínka cashbacku na obrazovce po zaplacení. Zaplacená částka zabírá skoro celou výšku,
+// proto se s připomínkou zmenší, aby se obojí vešlo nad tlačítka.
+.feedback-summary {
+    &:has(.o_pos_cashback_feedback) {
+        .amount {
+            font-size: clamp(6rem, 26vmin, 22rem);
+        }
+
+        .checkmark-wrapper {
+            width: clamp(60px, 10vmin, 110px);
+            height: clamp(60px, 10vmin, 110px);
+        }
+    }
+
+    .o_pos_cashback_feedback {
+        font-size: clamp(1.25rem, 4vmin, 3rem);
+        line-height: 1.2;
+        max-width: 90%;
+    }
+
+    .o_pos_cashback_feedback_amount {
+        font-size: 1.8em;
+    }
+}

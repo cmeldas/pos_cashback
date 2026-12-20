@@ -13,7 +13,10 @@ nepřepisuje, jen nakliká dlaždici **Cashback**.
    tu částku i kód).
 4. Po přijetí platby ukáže platební obrazovka **„Cashback – vydej hotově“** s částkou.
    Obsluha vydá hotovost a objednávku potvrdí.
-5. Na účtence je místo řádku vrácených peněz řádek **„Cashback (vydáno hotově)“**.
+5. Obrazovka po dokončení objednávky připomínku zopakuje: pod zaplacenou částkou je oranžové
+   pole **„Cashback – vydej hotově“** s částkou. Zůstane, dokud obsluha nezvolí Pokračovat,
+   i když jinak obrazovka po automatickém tisku účtenky sama odchází.
+6. Na účtence je místo řádku vrácených peněz řádek **„Cashback (vydáno hotově)“**.
 
 Tlačítko **Zpět** na platební obrazovce vrátí řádek Cashback do objednávky, aby šel upravit
 nebo smazat. Částka cashbacku se mění tímhle řádkem. Rozdělanou platbu QR kódem nebo kartou
@@ -103,7 +106,7 @@ Pokladnu (JS) testy modulu nepokrývají. Ověřená je skriptem, který v prohl
 patnáct scénářů a výsledek zkontroluje i na serveru: cashback k nákupu se zaokrouhlením i bez,
 cashback bez nákupu a nad strop, Zpět a znovu Platba (i se změněným nebo smazaným cashbackem),
 hotovost, rychlá platba, sleva na celou objednávku, cashback mimo násobek zaokrouhlení, řádek
-Cashback na platební obrazovce a prodej bez cashbacku. Ověřeno na Odoo 20.0 ve vydáních
+Cashback na platební obrazovce, připomínka na obrazovce po dokončení a prodej bez cashbacku. Ověřeno na Odoo 20.0 ve vydáních
 z 15. 10. 2026 a 15. 12. 2026, s QR platbou, pokladnou zaokrouhlující na koruny a moduly
 `pos_discount` a `pos_loyalty`.
 

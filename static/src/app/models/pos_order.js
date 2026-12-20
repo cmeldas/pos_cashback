@@ -76,6 +76,14 @@ patch(PosOrder.prototype, {
         }
     },
 
+    /** Kolik hotovosti má obsluha vydat k objednávce s cashbackem (vrácené peníze); 0 bez cashbacku. */
+    getCashbackToHandOut() {
+        if (!(this.cashback_amount > 0)) {
+            return 0;
+        }
+        return Math.abs(this.change) || this.cashback_amount;
+    },
+
     /**
      * Proč objednávku nejde dokončit kvůli cashbacku; prázdný text, když je v pořádku.
      * Hlídá, aby cashback nikdy nezůstal jako prodaný řádek a aby uložená částka cashbacku
