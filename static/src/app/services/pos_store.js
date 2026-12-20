@@ -34,7 +34,7 @@ patch(PosStore.prototype, {
      * Objednávka bez řádku Cashback žádný cashback nemá, i kdyby v ní částka zůstala
      * (třeba po obnovení stránky na platební obrazovce).
      */
-    applyCashback(order) {
+    async applyCashback(order) {
         const lines = order.getCashbackLines();
         if (!lines.length) {
             if (order.cashback_amount) {
@@ -52,7 +52,20 @@ patch(PosStore.prototype, {
             order.removeOrderline(line);
         }
         order.cashback_amount = amount;
+        await this.reapplyGlobalDiscount(order);
         return true;
+    },
+
+    /**
+     * Procentní sleva na celou objednávku (modul pos_discount) se počítá ze všech řádků, tedy
+     * i z řádku Cashback, a po jeho odebrání se sama nepřepočítá. Bez přepočtu by zákazník
+     * dostal slevu i z vydané hotovosti.
+     */
+    async reapplyGlobalDiscount(order) {
+        const discount = order.globalDiscountPc;
+        if (discount?.value && typeof this.applyDiscount === "function") {
+            await this.applyDiscount(discount.value, discount.type, order);
+        }
     },
 
     /** Opak applyCashback: vrátí cashback do objednávky jako řádek, aby šel upravit. */
@@ -75,7 +88,7 @@ patch(PosStore.prototype, {
 
     async pay() {
         const order = this.getOrder();
-        if (order && !order.finalized && !this.applyCashback(order)) {
+        if (order && !order.finalized && !(await this.applyCashback(order))) {
             return;
         }
         const result = await super.pay(...arguments);
